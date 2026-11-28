@@ -1,0 +1,17 @@
+Current progress of the system for the capstone is
+
+Tilte: VIGILANT — Disaster Vulnerability Management System
+
+Progress:
+:Built an interactive HTML/JS prototype (index.html) for Barangay 155, Caloocan City.
+
+:Added role-based login for Admin (Captain & Staff) and User (Residents) aligned with RA 10173 privacy.
+
+:Implemented automated household vulnerability scoring, priority ranking, and purok resource summaries.
+
+:Added offline/online sync simulation and data management controls (Clear Data, Remove).
+
+
+Members
+Brian Gabriel F.Fonte
+Mike Albert Ramirez
