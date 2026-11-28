@@ -1,0 +1,883 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VIGILANT — Barangay 155 Disaster Vulnerability Management System</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --high: #dc2626;
+            --high-bg: #fee2e2;
+            --med: #d97706;
+            --med-bg: #fef3c7;
+            --low: #16a34a;
+            --low-bg: #dcfce7;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        /* Login Screen */
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        .login-card {
+            background: var(--card);
+            width: 100%;
+            max-width: 420px;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        }
+
+            .login-card h1 {
+                margin: 0;
+                font-size: 1.5rem;
+                color: var(--primary);
+            }
+
+            .login-card .subtitle {
+                margin: 0.25rem 0 1.25rem;
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+
+        .role-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+        }
+
+        .role-option {
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 0.65rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: #f8fafc;
+        }
+
+            .role-option input {
+                width: auto;
+                margin: 0;
+            }
+
+        /* Header & Status Bar */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+            header h1 {
+                margin: 0;
+                font-size: 1.35rem;
+                letter-spacing: 0.5px;
+            }
+
+            header p {
+                margin: 0.2rem 0 0;
+                font-size: 0.85rem;
+                color: #94a3b8;
+            }
+
+        .status-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .badge-status {
+            padding: 0.4rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .online {
+            background: #064e3b;
+            color: #6ee7b7;
+        }
+
+        .offline {
+            background: #7f1d1d;
+            color: #fca5a5;
+        }
+
+        .role-badge {
+            background: #1e3a8a;
+            color: #bfdbfe;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            padding: 0.5rem 0.85rem;
+            font-weight: 600;
+            font-size: 0.82rem;
+            transition: opacity 0.15s ease;
+        }
+
+            button:hover {
+                opacity: 0.9;
+            }
+
+        .btn-toggle {
+            background: #334155;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #991b1b;
+            color: white;
+        }
+
+        .btn-logout {
+            background: #475569;
+            color: white;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            width: 100%;
+            padding: 0.7rem;
+            font-size: 0.95rem;
+        }
+
+        .btn-delete-row {
+            background: transparent;
+            color: var(--high);
+            padding: 0.2rem 0.45rem;
+            font-size: 0.78rem;
+            border: 1px solid #fecaca;
+        }
+
+        /* Layout Container */
+        .container {
+            max-width: 1200px;
+            margin: 1.5rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Summary Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 1.1rem 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+            .stat-card span {
+                font-size: 0.8rem;
+                color: var(--muted);
+                text-transform: uppercase;
+                font-weight: 600;
+            }
+
+            .stat-card h2 {
+                margin: 0.4rem 0 0;
+                font-size: 1.75rem;
+            }
+
+        /* Tabs */
+        .tab-bar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: #e2e8f0;
+            color: var(--text);
+            padding: 0.45rem 0.9rem;
+            border-radius: 6px;
+        }
+
+            .tab-btn.active {
+                background: var(--accent);
+                color: white;
+            }
+
+        /* Main Two-Column Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--card);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            padding: 1.25rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+            .panel h3 {
+                margin-top: 0;
+                font-size: 1.05rem;
+                border-bottom: 1px solid var(--border);
+                padding-bottom: 0.75rem;
+            }
+
+        /* Form Styling */
+        .form-group {
+            margin-bottom: 0.9rem;
+        }
+
+            .form-group label {
+                display: block;
+                font-size: 0.85rem;
+                font-weight: 600;
+                margin-bottom: 0.3rem;
+            }
+
+            .form-group input,
+            .form-group select {
+                width: 100%;
+                padding: 0.55rem;
+                border: 1px solid #cbd5e1;
+                border-radius: 6px;
+                font-size: 0.9rem;
+            }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.45rem;
+            margin-top: 0.35rem;
+        }
+
+            .checkbox-group label {
+                font-weight: 400;
+                font-size: 0.85rem;
+                display: flex;
+                align-items: center;
+                gap: 0.4rem;
+                cursor: pointer;
+            }
+
+            .checkbox-group input {
+                width: auto;
+            }
+
+        /* Filter & Table */
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+            .table-controls select {
+                padding: 0.45rem 0.7rem;
+                border-radius: 6px;
+                border: 1px solid #cbd5e1;
+            }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.75rem 0.6rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: #f8fafc;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .pill {
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .pill-high {
+            background: var(--high-bg);
+            color: var(--high);
+        }
+
+        .pill-med {
+            background: var(--med-bg);
+            color: var(--med);
+        }
+
+        .pill-low {
+            background: var(--low-bg);
+            color: var(--low);
+        }
+
+        .sync-tag {
+            font-size: 0.72rem;
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .sync-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            background: #0f172a;
+            color: #fff;
+            padding: 0.7rem 1.1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+        }
+
+        .privacy-note {
+            margin-top: 1.5rem;
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PAGE 1: LOGIN SCREEN (ANY NAME & PASSWORD ACCEPTED) -->
+    <div id="loginScreen" class="login-wrapper">
+        <div class="login-card">
+            <h1>VIGILANT</h1>
+            <p class="subtitle">Barangay 155, Caloocan City • Access Portal (RA 10173)</p>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Select Account Role</label>
+                    <div class="role-selector">
+                        <label class="role-option">
+                            <input type="radio" name="accountRole" value="admin" checked />
+                            Admin (Captain &amp; Staff)
+                        </label>
+                        <label class="role-option">
+                            <input type="radio" name="accountRole" value="user" />
+                            User (Resident)
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Name / Username</label>
+                    <input type="text" id="username" placeholder="Enter any name or username" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter any password" required />
+                </div>
+
+                <button type="submit" class="btn-primary">Sign In to Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PAGE 2: MAIN APPLICATION DASHBOARD -->
+    <div id="appScreen" class="hidden">
+        <header>
+            <div>
+                <h1>VIGILANT</h1>
+                <p>Barangay 155, Caloocan City — BDRRM Household Vulnerability &amp; Resource Dashboard</p>
+            </div>
+            <div class="status-controls">
+                <span id="roleBadge" class="badge-status role-badge">Admin: —</span>
+                <span id="networkBadge" class="badge-status online">● Online — Cloud Synced</span>
+                <button id="toggleNetBtn" class="btn-toggle" type="button" onclick="toggleNetwork()">Simulate Outage / Sync</button>
+                <button id="clearDataBtn" class="btn-danger" type="button" onclick="clearAllData()">Clear Data</button>
+                <button class="btn-logout" type="button" onclick="handleLogout()">Logout</button>
+            </div>
+        </header>
+
+        <div class="container">
+            <!-- Resource & Vulnerability Summary -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span id="lblStatTotal">Total Profiled Households</span>
+                    <h2 id="statTotal">0</h2>
+                </div>
+                <div class="stat-card">
+                    <span id="lblStatHigh">High Priority (Critical)</span>
+                    <h2 id="statHigh" style="color: var(--high);">0</h2>
+                </div>
+                <div class="stat-card">
+                    <span id="lblStatVuln">High-Risk Individuals</span>
+                    <h2 id="statVulnerable">0</h2>
+                </div>
+                <div class="stat-card">
+                    <span id="lblStatRelief">Est. Relief Packs Needed</span>
+                    <h2 id="statRelief">0</h2>
+                </div>
+            </div>
+
+            <div id="mainGrid" class="main-grid">
+                <!-- Digital Household Registry Form -->
+                <div id="registryPanel" class="panel">
+                    <h3 id="formTitle">Digital Household Registry</h3>
+                    <form id="householdForm">
+                        <div class="form-group">
+                            <label for="headName">Household Head</label>
+                            <input type="text" id="headName" placeholder="Enter household head name" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="purok">Zone / Purok</label>
+                            <select id="purok">
+                                <option value="Purok 1 (Low-Lying)">Purok 1 (Low-Lying)</option>
+                                <option value="Purok 2 (Creekside)">Purok 2 (Creekside)</option>
+                                <option value="Purok 3 (Main Road)">Purok 3 (Main Road)</option>
+                                <option value="Purok 4 (Interior)">Purok 4 (Interior)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="members">Total Household Members</label>
+                            <input type="number" id="members" min="1" max="25" value="1" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="structure">Housing Structure Type</label>
+                            <select id="structure">
+                                <option value="3">Light / Wood Materials (No 2nd Floor)</option>
+                                <option value="2">Semi-Concrete (Single Story)</option>
+                                <option value="1">Concrete with 2nd-Floor Refuge</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Demographic Vulnerability Indicators</label>
+                            <div class="checkbox-group">
+                                <label><input type="checkbox" id="hasSenior" /> Senior Citizen</label>
+                                <label><input type="checkbox" id="hasInfant" /> Infant / Toddler</label>
+                                <label><input type="checkbox" id="hasPregnant" /> Pregnant Woman</label>
+                                <label><input type="checkbox" id="hasPwd" /> Bedridden PWD</label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary">+ Save Household Profile</button>
+                    </form>
+                </div>
+
+                <!-- Right Panel: Prioritized Ranking & Purok Resource Summary -->
+                <div class="panel">
+                    <div id="adminTabs" class="tab-bar">
+                        <button type="button" class="tab-btn active" id="tabRanking" onclick="switchTab('ranking')">Vulnerability Ranking</button>
+                        <button type="button" class="tab-btn" id="tabResources" onclick="switchTab('resources')">Purok Resource Summary</button>
+                    </div>
+
+                    <!-- View A: Vulnerability Ranking Table -->
+                    <div id="viewRanking">
+                        <div class="table-controls">
+                            <h3 id="tableTitle" style="border:none; margin:0; padding:0;">Prioritized Vulnerability Ranking</h3>
+                            <select id="filterPurok" onchange="renderAll()">
+                                <option value="ALL">All Puroks</option>
+                                <option value="Purok 1 (Low-Lying)">Purok 1 (Low-Lying)</option>
+                                <option value="Purok 2 (Creekside)">Purok 2 (Creekside)</option>
+                                <option value="Purok 3 (Main Road)">Purok 3 (Main Road)</option>
+                                <option value="Purok 4 (Interior)">Purok 4 (Interior)</option>
+                            </select>
+                        </div>
+
+                        <div style="overflow-x:auto;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th>Household</th>
+                                        <th>Zone</th>
+                                        <th>Risk Factors</th>
+                                        <th>Index</th>
+                                        <th>Priority</th>
+                                        <th>Storage</th>
+                                        <th id="actionColHeader">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rankingBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- View B: Purok Resource Allocation Summary (Admin) -->
+                    <div id="viewResources" class="hidden">
+                        <h3 style="border:none; margin-top:0; padding:0;">Resource Allocation Summary by Purok</h3>
+                        <div style="overflow-x:auto;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Zone / Purok</th>
+                                        <th>Households</th>
+                                        <th>Critical (High)</th>
+                                        <th>High-Risk Residents</th>
+                                        <th>Relief Packs Needed</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resourceBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="privacy-note">
+                VIGILANT • Privacy-by-Design (RA 10173): Role-based access active. Residents only see their own submission; only Barangay Captain &amp; Staff view full records.
+            </p>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+        const STORAGE_KEY = "vigilant_records_v2";
+        const SESSION_KEY = "vigilant_session";
+
+        let isOnline = true;
+        let activeTab = "ranking";
+        let session = JSON.parse(sessionStorage.getItem(SESSION_KEY)) || null;
+        let households = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.classList.remove("hidden");
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 2500);
+        }
+
+        // Login Handler (accepts any name & password)
+        document.getElementById("loginForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const nameInput = document.getElementById("username").value.trim();
+            const roleInput = document.querySelector('input[name="accountRole"]:checked').value;
+
+            session = {
+                name: nameInput || (roleInput === "admin" ? "Barangay Official" : "Resident"),
+                role: roleInput
+            };
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+            e.target.reset();
+            openDashboard();
+        });
+
+        function openDashboard() {
+            if (!session) return;
+            const isAdmin = session.role === "admin";
+
+            document.getElementById("roleBadge").textContent = isAdmin
+                ? `Admin (Captain & Staff): ${session.name}`
+                : `User (Resident): ${session.name}`;
+
+            document.getElementById("clearDataBtn").classList.toggle("hidden", !isAdmin);
+            document.getElementById("toggleNetBtn").classList.toggle("hidden", !isAdmin);
+            document.getElementById("actionColHeader").classList.toggle("hidden", !isAdmin);
+            document.getElementById("adminTabs").classList.toggle("hidden", !isAdmin);
+
+            document.getElementById("formTitle").textContent = isAdmin
+                ? "Digital Household Registry"
+                : "Submit My Household Profile";
+            document.getElementById("tableTitle").textContent = isAdmin
+                ? "Prioritized Vulnerability Ranking"
+                : "My Submitted Household Record(s)";
+
+            document.getElementById("lblStatTotal").textContent = isAdmin ? "Total Profiled Households" : "My Submitted Households";
+            document.getElementById("lblStatHigh").textContent = isAdmin ? "High Priority (Critical)" : "Critical Priority Status";
+            document.getElementById("lblStatVuln").textContent = isAdmin ? "High-Risk Individuals" : "High-Risk Family Members";
+            document.getElementById("lblStatRelief").textContent = isAdmin ? "Est. Relief Packs Needed" : "Household Members Covered";
+
+            switchTab("ranking");
+            document.getElementById("loginScreen").classList.add("hidden");
+            document.getElementById("appScreen").classList.remove("hidden");
+            renderAll();
+        }
+
+        function handleLogout() {
+            session = null;
+            sessionStorage.removeItem(SESSION_KEY);
+            document.getElementById("appScreen").classList.add("hidden");
+            document.getElementById("loginScreen").classList.remove("hidden");
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            document.getElementById("tabRanking").classList.toggle("active", tab === "ranking");
+            document.getElementById("tabResources").classList.toggle("active", tab === "resources");
+            document.getElementById("viewRanking").classList.toggle("hidden", tab !== "ranking");
+            document.getElementById("viewResources").classList.toggle("hidden", tab !== "resources");
+        }
+
+        // Weighted Vulnerability Index Computation
+        function computeScore(h) {
+            let score = h.structureScore * 15;
+            if (h.pwd) score += 25;
+            if (h.seniors) score += 15;
+            if (h.infants) score += 15;
+            if (h.pregnant) score += 15;
+            if (h.purok.includes("Creekside") || h.purok.includes("Low-Lying")) score += 10;
+            return Math.min(score, 100);
+        }
+
+        function getPriority(score) {
+            if (score >= 70) return { label: "HIGH", cls: "pill-high" };
+            if (score >= 40) return { label: "MODERATE", cls: "pill-med" };
+            return { label: "LOW", cls: "pill-low" };
+        }
+
+        function toggleNetwork() {
+            if (!session || session.role !== "admin") return;
+            isOnline = !isOnline;
+            const badge = document.getElementById("networkBadge");
+            if (isOnline) {
+                badge.className = "badge-status online";
+                badge.textContent = "● Online — Cloud Synced";
+                households = households.map(h => ({ ...h, synced: true }));
+                saveLocal();
+                showToast("Connection restored — all offline records synced.");
+            } else {
+                badge.className = "badge-status offline";
+                badge.textContent = "● Offline Mode — Local Cache Active";
+                showToast("Offline mode active — new records saved locally.");
+            }
+            renderAll();
+        }
+
+        function saveLocal() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(households));
+        }
+
+        // Add Household Profile
+        document.getElementById("householdForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            if (!session) return;
+
+            const structEl = document.getElementById("structure");
+            const newRecord = {
+                id: Date.now(),
+                headName: document.getElementById("headName").value.trim(),
+                submittedBy: session.name,
+                purok: document.getElementById("purok").value,
+                members: parseInt(document.getElementById("members").value, 10) || 1,
+                structureScore: parseInt(structEl.value, 10),
+                structureLabel: structEl.options[structEl.selectedIndex].text.split("(")[0].trim(),
+                seniors: document.getElementById("hasSenior").checked,
+                infants: document.getElementById("hasInfant").checked,
+                pregnant: document.getElementById("hasPregnant").checked,
+                pwd: document.getElementById("hasPwd").checked,
+                synced: isOnline
+            };
+
+            households.push(newRecord);
+            saveLocal();
+            e.target.reset();
+            document.getElementById("members").value = 1;
+            renderAll();
+            showToast("Household profile saved.");
+        });
+
+        function deleteHousehold(id) {
+            if (!session || session.role !== "admin") return;
+            households = households.filter(h => h.id !== id);
+            saveLocal();
+            renderAll();
+            showToast("Record removed.");
+        }
+
+        function clearAllData() {
+            if (!session || session.role !== "admin") return;
+            if (confirm("Clear all household records?")) {
+                households = [];
+                localStorage.removeItem(STORAGE_KEY);
+                renderAll();
+                showToast("All records cleared.");
+            }
+        }
+
+        function renderAll() {
+            if (!session) return;
+            const isAdmin = session.role === "admin";
+            const filter = document.getElementById("filterPurok").value;
+
+            // Residents only see their own submitted entries; Admin sees all records
+            const scoped = isAdmin
+                ? households
+                : households.filter(h => h.submittedBy.toLowerCase() === session.name.toLowerCase());
+
+            const ranked = scoped
+                .map(h => ({ ...h, score: computeScore(h) }))
+                .sort((a, b) => b.score - a.score);
+
+            // Update Summary Cards
+            document.getElementById("statTotal").textContent = ranked.length;
+            document.getElementById("statHigh").textContent = ranked.filter(h => h.score >= 70).length;
+            document.getElementById("statVulnerable").textContent = ranked.reduce((sum, h) => {
+                return sum + (h.seniors ? 1 : 0) + (h.infants ? 1 : 0) + (h.pregnant ? 1 : 0) + (h.pwd ? 1 : 0);
+            }, 0);
+            document.getElementById("statRelief").textContent = ranked.reduce((sum, h) => sum + h.members, 0);
+
+            // Render Ranking Table
+            const visible = filter === "ALL" ? ranked : ranked.filter(h => h.purok === filter);
+            const tbody = document.getElementById("rankingBody");
+
+            if (visible.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="${isAdmin ? 8 : 7}" class="empty-state">
+                            No records encoded yet. Use the form on the left to add a household profile.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = visible.map((h, idx) => {
+                    const prio = getPriority(h.score);
+                    const factors = [
+                        escapeHtml(h.structureLabel),
+                        h.pwd ? "Bedridden PWD" : "",
+                        h.seniors ? "Senior" : "",
+                        h.infants ? "Infant" : "",
+                        h.pregnant ? "Pregnant" : ""
+                    ].filter(Boolean).join(", ");
+
+                    return `
+                        <tr>
+                            <td><strong>#${idx + 1}</strong></td>
+                            <td>
+                                <strong>${escapeHtml(h.headName)}</strong><br>
+                                <small style="color:var(--muted)">${h.members} member(s)</small>
+                            </td>
+                            <td>${escapeHtml(h.purok)}</td>
+                            <td>${factors}</td>
+                            <td><strong>${h.score}</strong> / 100</td>
+                            <td><span class="pill ${prio.cls}">${prio.label}</span></td>
+                            <td>
+                                <span class="sync-tag ${h.synced ? "" : "sync-pending"}">
+                                    ${h.synced ? "Synced" : "Cached Offline"}
+                                </span>
+                            </td>
+                            ${isAdmin ? `<td><button type="button" class="btn-delete-row" onclick="deleteHousehold(${h.id})">Remove</button></td>` : ""}
+                        </tr>
+                    `;
+                }).join("");
+            }
+
+            // Render Purok Resource Summary (Admin)
+            if (isAdmin) {
+                const puroks = [
+                    "Purok 1 (Low-Lying)",
+                    "Purok 2 (Creekside)",
+                    "Purok 3 (Main Road)",
+                    "Purok 4 (Interior)"
+                ];
+                const allScored = households.map(h => ({ ...h, score: computeScore(h) }));
+
+                document.getElementById("resourceBody").innerHTML = puroks.map(p => {
+                    const list = allScored.filter(h => h.purok === p);
+                    const highCount = list.filter(h => h.score >= 70).length;
+                    const vulnCount = list.reduce((s, h) => s + (h.seniors ? 1 : 0) + (h.infants ? 1 : 0) + (h.pregnant ? 1 : 0) + (h.pwd ? 1 : 0), 0);
+                    const packs = list.reduce((s, h) => s + h.members, 0);
+                    return `
+                        <tr>
+                            <td><strong>${p}</strong></td>
+                            <td>${list.length}</td>
+                            <td>${highCount}</td>
+                            <td>${vulnCount}</td>
+                            <td><strong>${packs}</strong></td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+        }
+
+        // Restore session on page refresh if logged in
+        if (session) {
+            openDashboard();
+        }
+    </script>
+
+</body>
+</html>
